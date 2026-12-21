@@ -1,0 +1,9 @@
+AgriLink order voice update
+
+This is an update for your existing AgriLink project, not a complete standalone project.
+Stop the dev server. Back up the project, then copy the contents of this ZIP's AgriLink folder into your existing AgriLink folder. Replace matching files.
+Run pnpm --dir . setup:local, then pnpm --dir . dev.
+Open http://localhost:5173/ and press Ctrl+Shift+R.
+Read AgriLink/VOICE_SETUP.md for farmer/FPO setup and real-call configuration.
+Your .dev.vars and local database are not included or overwritten.
+Real calls require a configured provider, public HTTPS callbacks, and the scheduler.

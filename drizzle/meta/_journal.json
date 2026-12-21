@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1789726632100,
+      "tag": "0000_cooing_hellfire_club",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1790092306664,
+      "tag": "0001_dusty_agent_zero",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1790154894539,
+      "tag": "0002_nice_true_believers",
+      "breakpoints": true
+    }
+  ]
+}

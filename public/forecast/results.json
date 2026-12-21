@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "available": false,
+  "data_kind": "not_trained",
+  "message": "No forecasting model has been trained on real historical data yet. Import a historical CSV and run the training command."
+}

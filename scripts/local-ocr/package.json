@@ -1,0 +1,8 @@
+{
+  "name": "agrilink-local-document-reader",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {"node": ">=22.13.0"},
+  "dependencies": {"tesseract.js": "7.0.0", "pdfjs-dist": "5.6.205", "@napi-rs/canvas": "0.1.100"}
+}

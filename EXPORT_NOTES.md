@@ -1,0 +1,1 @@
+Independent login update for the VS Code export. See LOGIN_SETUP.md for scope, installation and provider setup. The original live Site remains unchanged. No production passwords, privileged API keys or private database/upload contents are included.

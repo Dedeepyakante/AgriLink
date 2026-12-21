@@ -1,0 +1,260 @@
+{
+  "release": "20261016-all-languages1",
+  "files": [
+    {
+      "path": "app/api/[...path]/route.ts",
+      "preserve": false,
+      "sha256": "846aed22af1201c1cf62292733b37bb4c23444a5c4097eca2ea3f96f94c289ad"
+    },
+    {
+      "path": "app/api/document-ai/route.ts",
+      "preserve": false,
+      "sha256": "95f4aa7f61b56f7d05dee8558c1b6c10ea819a70752b72521a19644ee7ba8ca8"
+    },
+    {
+      "path": "app/auth/[...path]/route.ts",
+      "preserve": false,
+      "sha256": "ac1e2b1bf060fc3dbd016ce7b11a874f8a867ded168d374596144105ab50eaca"
+    },
+    {
+      "path": "app/auth-provider.ts",
+      "preserve": false,
+      "sha256": "34287ceff186a85793ce7ea87c351ea53e34e39cd3596dc815e164b42002c469"
+    },
+    {
+      "path": "app/client.tsx",
+      "preserve": false,
+      "sha256": "f717e3f19eab03ef02f4a655f9bda3cd6c261179e3bc0a0f984fcf9c400284b6"
+    },
+    {
+      "path": "app/cultivation.ts",
+      "preserve": false,
+      "sha256": "100cc9fe500f1a666f8dba5c42d64a0a180d2e0cf5f9bf3a15212efa1a0dbaef"
+    },
+    {
+      "path": "app/document-ai-errors.ts",
+      "preserve": false,
+      "sha256": "2571d3f99b1ba01f19506fca8bcf2285d1b6133987f11e256e4828b8cc2230d2"
+    },
+    {
+      "path": "app/document-ai-rules.ts",
+      "preserve": false,
+      "sha256": "a8de7d6fef7d952226cf9f17380a6d57e18857002f6de6ad69014893ef3e7a26"
+    },
+    {
+      "path": "app/document-ai.ts",
+      "preserve": false,
+      "sha256": "981af94c9cd17ef234f7aa3befef3a78c1c53d513d9463bd43a7006387d8c9a5"
+    },
+    {
+      "path": "app/layout.tsx",
+      "preserve": false,
+      "sha256": "4ccf2a6ba993b86fc3a9a1be72e26aa0ee1b365e607ef436b84baabce2ef55e6"
+    },
+    {
+      "path": "app/pricing.ts",
+      "preserve": false,
+      "sha256": "12c410276da217c9dc6f009fdd52e814649ce7b6cf56b9e09dc23ef310caddbe"
+    },
+    {
+      "path": "app/voice.ts",
+      "preserve": false,
+      "sha256": "3c6b41352d9cfc57ade40ee192d849084e528113773e37e849252b1a73ac130f"
+    },
+    {
+      "path": "db/schema.ts",
+      "preserve": false,
+      "sha256": "2e046aedd000caee1f1a64087568a054f154a0504aa74a088e4895425849625e"
+    },
+    {
+      "path": "drizzle/0003_voice_orders.sql",
+      "preserve": false,
+      "sha256": "4ad2d057a837d4622bc48cb9cee3ade9fb7bcbb7a0b2786a4f00302f0e577609"
+    },
+    {
+      "path": "drizzle/0004_cultivation.sql",
+      "preserve": false,
+      "sha256": "48d2b10cfc16e5ec6fe92518392b584771cb31101eb5356410ab79674aec4405"
+    },
+    {
+      "path": "drizzle/0005_document_ai.sql",
+      "preserve": false,
+      "sha256": "eb24e3f123e03225d51e7be533eda7bf95cb9dc240287ff56475071d12b12d56"
+    },
+    {
+      "path": "drizzle/0006_growing_method.sql",
+      "preserve": false,
+      "sha256": "5b41ffd7e6a363387ac00fc22863f9ca91ff6ec21ccee33018e95fc3dd9c430c"
+    },
+    {
+      "path": "ml/forecast/CSV_TEMPLATE.csv",
+      "preserve": false,
+      "sha256": "675c6a47f7eb87de048c1967e81fd205e285a98c885bd4147d56dda3c0d2bf39"
+    },
+    {
+      "path": "ml/forecast/DATA_GUIDE.md",
+      "preserve": false,
+      "sha256": "05c7011087f4cf781ec5823a78e3c9045e50f6e023747cc31033f7ec7b74b596"
+    },
+    {
+      "path": "ml/forecast/config.json",
+      "preserve": true,
+      "sha256": "7aad6b7a7e098d1dde832d8e883fff75ae914d463f2bf309fd8dcd4fa43b6f25"
+    },
+    {
+      "path": "ml/forecast/requirements.txt",
+      "preserve": false,
+      "sha256": "8f6caa613515ffd6a3afed81fce3ffad83d14334b35bdd7e696439310c092641"
+    },
+    {
+      "path": "ml/forecast/test_forecast.py",
+      "preserve": false,
+      "sha256": "0ff9e768b5f3698b95e155c221d99dec6a2171e66f37079a3db95b6c25ba4179"
+    },
+    {
+      "path": "ml/forecast/train.py",
+      "preserve": false,
+      "sha256": "23d984e7659d8d050002362acc681b6bc05cd1a1d086560ab135dcd2fa32d769"
+    },
+    {
+      "path": "public/TRANSLATIONS.md",
+      "preserve": false,
+      "sha256": "2134a720e25c00fb2561fb7714cbc59434e2ba6ab07fe175963f5014b5b95044"
+    },
+    {
+      "path": "public/app.js",
+      "preserve": false,
+      "sha256": "2ea1f520e3b2961d553cf74085c55e9140031b4b3613585a467954be0ebbe54f"
+    },
+    {
+      "path": "public/document-ai.js",
+      "preserve": false,
+      "sha256": "98e754b05ead0379db29451010157961ed068d319d4e31733668794848c5c60c"
+    },
+    {
+      "path": "public/forecast/forecast.css",
+      "preserve": false,
+      "sha256": "527c1fe9101f28add32fae7d883bdd3f20054e9e6670f021621bbf53fffb20b2"
+    },
+    {
+      "path": "public/forecast/forecast.js",
+      "preserve": false,
+      "sha256": "a81f5e61708b0ebc94ac3898047610e6fd7a051bd9d7d3df8775336a852f3bcc"
+    },
+    {
+      "path": "public/forecast/index.html",
+      "preserve": false,
+      "sha256": "a9166b6becd2170794cb4631c44a47703790c14c7a0f4e979fe170cab18d3c99"
+    },
+    {
+      "path": "public/forecast/language.js",
+      "preserve": false,
+      "sha256": "585d72a6d7ca168f053e68964a257fa092bfe1b4f00fcbe4870c3df83123edb2"
+    },
+    {
+      "path": "public/languages.js",
+      "preserve": false,
+      "sha256": "64a26ca5731db4117c6a171cdadc2210bdd1e8d90eda83fe4a1b92734be1fef7"
+    },
+    {
+      "path": "public/refresh.css",
+      "preserve": false,
+      "sha256": "a39f6159755616dbad1e2de400e1d411de7eabb2a0c399b851730b9d3384237b"
+    },
+    {
+      "path": "public/required-fields.js",
+      "preserve": false,
+      "sha256": "9ac712fd82ecf8b67d8471c36b9135c1e0342660fde3e62bb2e309cda340ad00"
+    },
+    {
+      "path": "public/style.css",
+      "preserve": false,
+      "sha256": "8d4b5575379664d7cdeec78cb466d67e9535e9ff255b637f8bb891513f987a3a"
+    },
+    {
+      "path": "scripts/check-document-ai.mjs",
+      "preserve": false,
+      "sha256": "50d5401ffc3c161f8b825ce09135084fa46a54e57371b087452a47d8b7eedbbf"
+    },
+    {
+      "path": "scripts/check-project-status.mjs",
+      "preserve": false,
+      "sha256": "ed71f3f8ef6a61d3b952c908aea2f5ccfa688e4736d895f99d92251d1b0ecb53"
+    },
+    {
+      "path": "scripts/check-translations.mjs",
+      "preserve": false,
+      "sha256": "f12fd5cf86d1d521635c2d9778c611c2e0c7d1d9d8e6491690c09470bb1c25de"
+    },
+    {
+      "path": "scripts/local-ocr/MODEL-LICENSE.txt",
+      "preserve": false,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "scripts/local-ocr/THIRD_PARTY.md",
+      "preserve": false,
+      "sha256": "a30c18ad7a85c68651c9ff81521761b65a1bd0af997064a67d29948c368c5ae4"
+    },
+    {
+      "path": "scripts/local-ocr/engine.mjs",
+      "preserve": false,
+      "sha256": "d865f74fe0aa9c22cb02380f0d61205224d51bbd57be9854c6e99aa0a2c68b69"
+    },
+    {
+      "path": "scripts/local-ocr/extract.mjs",
+      "preserve": false,
+      "sha256": "e9c61f65479e61897da808ed207a310e401477c297231eab8910b29569e23e08"
+    },
+    {
+      "path": "scripts/local-ocr/models/eng.traineddata",
+      "preserve": false,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    {
+      "path": "scripts/local-ocr/models/hin.traineddata",
+      "preserve": false,
+      "sha256": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825"
+    },
+    {
+      "path": "scripts/local-ocr/models/tel.traineddata",
+      "preserve": false,
+      "sha256": "d10691fddd5b67802e1c12800ebb321d3b8bcd8d24a2ac3ff206f93188c04ab5"
+    },
+    {
+      "path": "scripts/local-ocr/models.json",
+      "preserve": false,
+      "sha256": "c2713020772934f02d2eb94db67c6ac7c3e339c09e6d7810e4a31dd0de50b072"
+    },
+    {
+      "path": "scripts/local-ocr/package-lock.json",
+      "preserve": false,
+      "sha256": "da42753d8b08f91dac7674be6ef21c07b7fffbcd694772734ba54a9ff175df21"
+    },
+    {
+      "path": "scripts/local-ocr/package.json",
+      "preserve": false,
+      "sha256": "60815b3aeb3457e933eea9f6bdee75f8ecc8d1ebf9209ad17ca2ec539e009e83"
+    },
+    {
+      "path": "scripts/local-ocr/server.mjs",
+      "preserve": false,
+      "sha256": "446ea0312c9aa87f6aabebb4ccf0231e2bfb0cd3798487be9d200d2d434f059c"
+    },
+    {
+      "path": "scripts/setup-free-ocr.mjs",
+      "preserve": false,
+      "sha256": "fa86ad41e5667c8b34c6c440fedcbf4fe821ef6f1e6e4ebe8ce325b998a9727c"
+    },
+    {
+      "path": "scripts/start-free-agrilink.mjs",
+      "preserve": false,
+      "sha256": "52c205d6a46ca9524d76b0e1505d2e39f97345b0f1d50bc31790aea674f63dd1"
+    },
+    {
+      "path": "scripts/train-prices.mjs",
+      "preserve": false,
+      "sha256": "06cf178040b0b748a12f8c9f8e203b0c2eed34528c70375e3adfa5244bd29d32"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+ALTER TABLE farmer_checks ADD COLUMN cultivation_type TEXT NOT NULL DEFAULT 'owner';
+ALTER TABLE farmer_checks ADD COLUMN verification_route TEXT NOT NULL DEFAULT 'document';
+ALTER TABLE farmer_checks ADD COLUMN plot TEXT NOT NULL DEFAULT '';
+ALTER TABLE farmer_checks ADD COLUMN season TEXT NOT NULL DEFAULT '';
+ALTER TABLE farmer_checks ADD COLUMN fpo_id TEXT;
+ALTER TABLE farmer_checks ADD COLUMN field_report TEXT NOT NULL DEFAULT '';
+ALTER TABLE farmer_checks ADD COLUMN field_reviewer TEXT;
+CREATE TABLE crop_evidence(crop_id TEXT PRIMARY KEY REFERENCES crops(id), plot TEXT NOT NULL, season TEXT NOT NULL, area REAL NOT NULL, harvest TEXT NOT NULL, document_key TEXT NOT NULL);
+CREATE TABLE review_history(id TEXT PRIMARY KEY, kind TEXT NOT NULL, target TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, reviewer TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE price_cache(cache_key TEXT PRIMARY KEY, payload TEXT NOT NULL, fetched_at INTEGER NOT NULL);
+UPDATE farmer_checks SET status='pending',note='Please resubmit your profile with plot, season and cultivation verification route.';
+UPDATE crop_checks SET status='pending',note='Please edit this listing to submit cultivation evidence.';

@@ -1,0 +1,70 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{DatabaseSync}=require('node:sqlite'),ts=require('typescript');
+const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('drizzle/0000_cooing_hellfire_club.sql','utf8'));db.exec(fs.readFileSync('drizzle/0001_dusty_agent_zero.sql','utf8'));db.exec(fs.readFileSync('drizzle/0002_nice_true_believers.sql','utf8'));db.exec(fs.readFileSync('drizzle/0003_voice_orders.sql','utf8'));db.exec(fs.readFileSync('drizzle/0004_cultivation.sql','utf8'));let identity=null;const files=new Map;
+class Stmt{constructor(sql){this.sql=sql;this.args=[]}bind(...a){this.args=a;return this}async first(){return db.prepare(this.sql).get(...this.args)||null}async all(){return {results:db.prepare(this.sql).all(...this.args)}}async run(){const r=db.prepare(this.sql).run(...this.args);return {success:true,meta:{changes:Number(r.changes)}}}}
+const d1={prepare:s=>new Stmt(s),async batch(stmts){db.exec('BEGIN');try{let r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}};
+const r2={async put(k,bytes,opts){files.set(k,{bytes,...opts})},async head(k){return files.get(k)||null},async get(k){const f=files.get(k);return f?{body:f.bytes,...f}:null}};
+const voice={};const voiceCode=ts.transpileModule(fs.readFileSync('app/voice.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+vm.runInNewContext(voiceCode,{exports:voice,require:p=>p==='cloudflare:workers'?{env:{}}:{database:()=>d1},Error,Response,Request,URL,URLSearchParams,crypto,Uint8Array,TextEncoder,Date,Set,AbortSignal,fetch,btoa});
+function moduleFor(file){const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:p=>p==='cloudflare:workers'?{env:{}}:{database:()=>d1,bucket:()=>r2},Error,Response,Request,URL,URLSearchParams,crypto,Date,Set,Map,AbortSignal,fetch});return out}const cultivation=moduleFor('app/cultivation.ts'),pricing=moduleFor('app/pricing.ts');
+const moduleExports={};const compiled=ts.transpileModule(fs.readFileSync('app/api/[...path]/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+vm.runInNewContext(compiled,{exports:moduleExports,require:p=>p.endsWith('/cultivation')?cultivation:p.endsWith('/pricing')?pricing:p.endsWith('/voice')?voice:p.includes('auth-provider')?{appUser:async()=>identity?{...identity}:null,isAdmin:u=>u?.userId==='admin-1',configured:()=>false,cookie:()=>'',adminState:async()=>({eligible:false,setup:false})}:p.includes('chatgpt-auth')?{getChatGPTUser:async()=>identity?{...identity}:null,chatGPTSignInPath:p=>'/signin-with-chatgpt?return_to='+encodeURIComponent(p),chatGPTSignOutPath:()=>'/signout-with-chatgpt'}:{database:()=>d1,bucket:()=>r2},Error,Response,Request,URL,crypto,Uint8Array,TextDecoder,console:{error(){}},Set,Date});
+const users={admin:{userId:'admin-1',email:'admin@example.test',displayName:'Admin'},farmer:{userId:'farmer-1',email:'farmer@example.test',displayName:'Farmer One'},buyer:{userId:'buyer-1',email:'buyer@example.test',displayName:'Buyer One'},other:{userId:'other-1',email:'other@example.test',displayName:'Other'}};
+async function call(who,path,data,extra={}){identity=users[who]||null;if(data&&path==='register'&&data.role==='farmer')data={cultivationType:'owner',verificationRoute:'document',plot:'Plot 1',season:'Kharif 2026',...data};if(data&&path==='crops')data={plot:'Plot 1',season:'Kharif 2026',area:1,harvest:'2026-10-20',evidenceKey:'docs/proof.pdf',...data};if(data&&path==='review')data={note:'Checked identity and cultivation evidence',...data};const req=new Request('https://agrilink.test/api/'+path,{method:data?'POST':'GET',...(data?{headers:{'Content-Type':'application/json',Origin:'https://agrilink.test',...extra},body:JSON.stringify(data)}:{})});const res=await moduleExports[data?'POST':'GET'](req);return {status:res.status,body:await res.json()}}
+(async()=>{
+ assert.equal((await call(null,'crops',{name:'Bad'})).status,401);
+ assert.equal((await call('farmer','register',{role:'admin',name:'Bad'})).status,400);
+ files.set('docs/proof.pdf',{customMetadata:{owner:'farmer-1'}});files.set('docs/other.pdf',{customMetadata:{owner:'other-1'}});files.set('crop.jpg',{customMetadata:{owner:'farmer-1'}});
+ for(const [u,role]of [['farmer','farmer'],['buyer','customer'],['other','farmer']])assert.equal((await call(u,'register',{role,documentKey:u==='farmer'?'docs/proof.pdf':'docs/other.pdf',name:u+' Name',phone:'9000000000',location:'Guntur'})).status,200);
+ assert.equal((await call('farmer','register',{role:'farmer',name:'CSRF',phone:'9000000000',location:'Xyz'},{Origin:'https://evil.test'})).status,403);
+ assert.equal((await call('farmer','crops',{name:'Tomatoes',category:'Vegetables',price:3200,stock:10,location:'Guntur',photoKey:'crop.jpg'})).status,403);assert.equal((await call('buyer','review',{kind:'farmer',id:'farmer-1',status:'approved'})).status,403);assert.equal((await call('admin','review',{kind:'farmer',id:'farmer-1',status:'approved'})).status,200);
+ let c=await call('farmer','crops',{name:'Tomatoes',category:'Vegetables',price:3200,stock:10,location:'Guntur',photoKey:'crop.jpg'});assert.equal(c.status,201);const id=c.body.id;assert.equal((await call(null,'crops')).body.crops.length,0);assert.equal((await call('admin','review',{kind:'crop',id,status:'approved'})).status,200);assert.equal((await call(null,'crops')).body.crops.length,1);
+ assert.equal((await call('other','crop-update',{id,price:100,stock:1,active:1})).status,403);
+ assert.equal((await call('buyer','crops',{name:'Wrong',category:'Vegetables',price:3200,stock:10,location:'Xyz'})).status,403);
+ assert.equal((await call('buyer','checkout',{checkoutId:'checkout-price-1',slot:'morning',items:[{id,qty:1,price:1}]})).status,409);
+ const buy={checkoutId:'checkout-success-1',slot:'morning',items:[{id,qty:3,price:3200}]};const o=await call('buyer','checkout',buy);assert.equal(o.status,201);const oid=o.body.ids[0];assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,7);
+ assert.equal((await call('buyer','checkout',buy)).status,200);assert.equal(db.prepare('SELECT count(*) n FROM orders').get().n,1);assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,7);
+ assert.equal((await call('other','orders?role=farmer')).body.orders.length,0);
+ assert.equal((await call('other','order-status',{id:oid,status:'Accepted'})).status,403);
+ assert.equal((await call('buyer','order-status',{id:oid,status:'Accepted'})).status,403);
+ assert.equal((await call('farmer','order-status',{id:oid,status:'Rejected'})).status,200);assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,10);
+ assert.equal((await call('farmer','order-status',{id:oid,status:'Rejected'})).status,409);assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,10);
+ let o2=await call('buyer','checkout',{...buy,checkoutId:'checkout-success-2'});let id2=o2.body.ids[0];for(const status of ['Accepted','Ready'])assert.equal((await call('farmer','order-status',{id:id2,status})).status,200);
+ assert.equal((await call('farmer','order-status',{id:id2,status:'Delivered'})).status,403);
+ assert.equal((await call('buyer','order-status',{id:id2,status:'Delivered'})).status,409);
+ assert.equal((await call('buyer','voice-pickup',{id:id2,collector:'Buyer One'})).status,200);
+ assert.equal((await call('buyer','order-status',{id:id2,status:'Delivered'})).status,200);
+ assert.equal((await call('buyer','order-status',{id:id2,status:'Cancelled'})).status,409);
+ let o3=await call('buyer','checkout',{...buy,checkoutId:'checkout-success-3'});assert.equal((await call('buyer','order-status',{id:o3.body.ids[0],status:'Cancelled'})).status,200);assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,7);
+ const c2=await call('farmer','crops',{name:'Rice',category:'Grains',price:5000,stock:2,location:'Guntur',photoKey:'crop.jpg'});const idB=c2.body.id;await call('admin','review',{kind:'crop',id:idB,status:'approved'});
+ // Force a stock change between the pre-read and the atomic batch, as in concurrent checkout.
+ const originalBatch=d1.batch;let race=true;d1.batch=async stmts=>{if(race&&stmts.some(s=>s.sql.startsWith('INSERT INTO orders'))){race=false;db.prepare('UPDATE crops SET stock=0 WHERE id=?').run(idB)}return originalBatch(stmts)};
+ const before=db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock;
+ const multi=await call('buyer','checkout',{checkoutId:'checkout-atomic-1',slot:'morning',items:[{id,qty:1,price:3200},{id:idB,qty:1,price:5000}]});assert.equal(multi.status,409);assert.equal(db.prepare('SELECT stock FROM crops WHERE id=?').get(id).stock,before);assert.equal(db.prepare('SELECT count(*) n FROM orders WHERE checkout_id=?').get('checkout-atomic-1').n,0);d1.batch=originalBatch;
+ const entry={name:'Producer Group',registration:'FPO-TEST-001',location:'Guntur',evidence:'https://example.test/registration',verified:true};assert.equal((await call('farmer','fpo-add',entry)).status,403);assert.equal((await call('admin','fpo-add',{...entry,verified:false})).status,400);assert.equal((await call('admin','fpo-add',entry)).status,200);const fid=(await call('farmer','fpos')).body.fpos[0].id;
+ const fpo={name:'Onions',category:'Vegetables',price:2500,stock:5,location:'Guntur',farmer:'Assisted Farmer',assisted:true,fpoId:fid,photoKey:'crop.jpg'};assert.equal((await call('farmer','crops',fpo)).status,400);assert.equal((await call('farmer','crops',{...fpo,consent:true})).status,201);assert.equal((await call('farmer','crops',{...fpo,fpoId:'invented',consent:true})).status,400);assert.equal((await call('farmer','crops',{...fpo,fpo:'Arbitrary name',consent:true})).status,400);await call('admin','fpo-status',{id:fid,active:0});assert.equal((await call('farmer','fpos')).body.fpos.length,0);assert.equal((await call('farmer','crops',{...fpo,consent:true})).status,400);
+ assert.equal((await call('farmer','crops',{name:'Bad photo',category:'Fruits',price:100,stock:1,location:'Xyz',photoKey:'foreign.png'})).status,403);
+ const persisted=(await call('buyer','orders?role=customer')).body.orders;assert.equal(persisted.length,3);assert.equal(persisted.find(o=>o.id===id2).status,'Delivered');
+
+ // Tenant without document: only assigned active FPO can submit field evidence; admin remains required.
+ await call('admin','fpo-status',{id:fid,active:1});
+ db.prepare('INSERT INTO fpo_representatives VALUES (?,?,?)').run('buyer-1',fid,'admin-1');
+ assert.equal((await call('other','register',{role:'farmer',name:'Tenant',phone:'9000000000',location:'Guntur',cultivationType:'tenant',verificationRoute:'field',plot:'Plot 2',season:'Kharif 2026',fpoId:fid})).status,200);
+ assert.equal((await call('admin','review',{kind:'farmer',id:'other-1',status:'approved'})).status,409);
+ assert.equal((await call('farmer','field-report',{id:'other-1',visited:true,report:'Visited 29 September; observed tomato cultivation on one acre.'})).status,403);
+ assert.equal((await call('buyer','field-visits')).body.visits.length,1);
+ assert.equal((await call('buyer','field-report',{id:'other-1',visited:true,report:'Visited 29 September; observed tomato cultivation on one acre.'})).status,200);
+ assert.equal((await call('admin','review',{kind:'farmer',id:'other-1',status:'approved'})).status,200);
+ assert.equal((await call('farmer','crops',{name:'Tomato',category:'Vegetables',price:3200,stock:10,location:'Guntur',photoKey:'crop.jpg',plot:'Someone else plot'})).status,400);
+ assert.equal((await call('farmer','crop-update',{id,price:3300,stock:7,active:1,evidenceKey:'docs/proof.pdf',plot:'Plot 1',season:'Kharif 2026',area:1,harvest:'2026-10-20'})).status,200);
+ assert.equal(db.prepare('SELECT status FROM crop_checks WHERE crop_id=?').get(id).status,'pending');
+ assert.equal((await call('admin','review',{kind:'crop',id,status:'approved',note:''})).status,400);
+ assert.equal((await call('admin','review',{kind:'crop',id,status:'approved'})).status,200);
+ await call('farmer','register',{role:'farmer',documentKey:'docs/proof.pdf',name:'Farmer',phone:'9000000000',location:'Guntur'});
+ assert.equal((await call(null,'crops')).body.crops.length,0);
+ assert.ok(db.prepare('SELECT COUNT(*) n FROM review_history').get().n>0);
+ assert.equal((await call('farmer','price-advice?crop=Tomato&state=Andhra+Pradesh&market=Guntur&variety=Local&price=32')).body.available,false);
+ const now=Date.parse('2026-09-29T12:00:00Z'),records=[27,28,29].map(d=>({commodity:'Tomato',state:'Andhra Pradesh',market:'Guntur',variety:'Local',arrival_date:d+'/09/2026',modal_price:3000}));
+ let rows=pricing.normalize(records,'Tomato','Andhra Pradesh','Guntur','Local',now);assert.equal(rows.length,3);assert.equal(pricing.estimate(rows,25).reference,30);assert.equal(pricing.estimate(rows,25).change,5);
+ assert.equal(pricing.normalize(records,'Tomato','Telangana','Guntur','Local',now).length,0);assert.equal(pricing.normalize(records,'Tomato','Andhra Pradesh','Guntur','Hybrid',now).length,0);assert.equal(pricing.normalize(records,'Tomato','Andhra Pradesh','Guntur','Local',now+10*86400000).length,0);assert.equal(pricing.estimate([rows[0],rows[0],rows[0]],25).available,false);
+ console.log('PASS: marketplace regression, tenant field verification, FPO access controls, evidence/plot match, mandatory admin notes, re-review after changes, price unit conversion, stale/mismatched/duplicate data rejection.');
+})().catch(e=>{console.error(e);process.exitCode=1});

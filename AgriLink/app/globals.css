@@ -1,0 +1,10 @@
+@import "tailwindcss";
+:root{--background:#f8faf6;--foreground:#1a3023;--primary:#123e2a;--primary-foreground:#ffffff;--border:#e1e7dc;--ring:#618434;--radius:.6rem}body{margin:0;background:var(--background);color:var(--foreground)}
+
+.voice-panel { margin-block: 1.5rem; }
+.voice-panel details { margin-block: 1rem; }
+.voice-panel summary { cursor: pointer; font-weight: 700; padding-block: .6rem; }
+.voice-panel code { overflow-wrap: anywhere; }
+.voice-panel .review-item { margin-block: 1rem; }
+.voice-panel textarea { width: 100%; min-height: 5rem; }
+.voice-pickup-form { display: grid; gap: .7rem; width: min(100%, 28rem); }

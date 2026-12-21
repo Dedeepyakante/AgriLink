@@ -1,0 +1,21 @@
+# AgriLink Local Development Configuration Template
+SITE_ORIGIN=http://localhost:5173
+ADMIN_EMAILS=admin@example.com
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+
+# Cloudflare Turnstile keys (action: agrilink_auth)
+TURNSTILE_SITE_KEY=your_turnstile_site_key
+TURNSTILE_SECRET_KEY=your_turnstile_secret_key
+
+# Document AI / Local OCR Settings
+DOCUMENT_AI_ENABLED=true
+DOCUMENT_AI_PROVIDER=local
+LOCAL_OCR_TOKEN=your_64_character_hex_ocr_token
+
+# Optional integrations
+OPENAI_API_KEY=your_openai_api_key_here
+DATA_GOV_IN_API_KEY=your_data_gov_in_api_key_here
+
+# Optional additional email code after password login (requires working SMTP).
+AUTH_EMAIL_OTP_REQUIRED=false

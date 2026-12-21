@@ -1,0 +1,12 @@
+{
+  "state": "Andhra Pradesh",
+  "crops": ["Tomato", "Onion", "Potato"],
+  "series": {},
+  "minimum_history_days": 180,
+  "minimum_train_rows": 100,
+  "minimum_validation_rows": 20,
+  "minimum_test_rows": 20,
+  "maximum_target_gap_days": 14,
+  "freshness_days": 7,
+  "random_seed": 42
+}
